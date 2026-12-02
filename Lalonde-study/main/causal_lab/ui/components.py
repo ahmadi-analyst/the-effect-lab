@@ -8,6 +8,7 @@ widget callbacks write changes back to it.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -99,6 +100,7 @@ class Workspace:
     styles: list[SeriesStyle]
     data: pd.DataFrame
     main: DeltaGenerator  # right-hand panel: page content goes here
+    cache_key: tuple  # identifies the data: series ids plus the stamp of each source file
 
     @property
     def labels(self) -> dict[str, str]:
@@ -173,7 +175,7 @@ def dataset_picker(page: str) -> Selection:
         st.checkbox(src.short, key=wkey, disabled=full and key not in chosen,
                     on_change=_toggle_source, args=(key, wkey), help=f"{src.name}. {src.description}")
 
-    with st.container(border=True, height="stretch"):
+    with st.container(border=True, height="stretch", gap="xsmall"):
         st.markdown("**Datasets**")
         st.caption(f"Up to {MAX_GROUPS} groups · {used} of {MAX_GROUPS} used. Treated + Control counts as 2.")
 
@@ -190,7 +192,7 @@ def dataset_picker(page: str) -> Selection:
                     on_change=_set_groups, args=(key, gkey),
                 )
         for row in OBS_ROWS:
-            label = "CPS-SSA survey" if row[0].startswith("cps") else "PSID survey"
+            label = "CPS-SSA" if row[0].startswith("cps") else "PSID"
             st.caption(f":material/travel_explore: Observational · {label}")
             for key in row:
                 box(key)
@@ -210,7 +212,7 @@ def _swatch(style: SeriesStyle, n: int | None = None) -> str:
 
 def summary_bars(ws: Workspace) -> None:
     """One bar per selected dataset: name, n (selected groups), control-source type and series swatches."""
-    st.markdown("**Selected datasets**")
+    st.subheader("Selected datasets", anchor=False)
     for key in ws.selection.ordered_sources:
         src = SOURCES[key]
         frame = ws.sources[key].frame
@@ -231,9 +233,10 @@ def summary_bars(ws: Workspace) -> None:
 LEFT_RATIO = (1.3, 4)  # picker column : main panel
 
 
-def workspace(page: str, *, min_series: int = 1) -> Workspace:
+def workspace(page: str, title: str, question: str, icon: str, *, min_series: int = 1) -> Workspace:
     """Split the main area into a left dataset-picker column and a right content panel.
 
+    The header is drawn before any data is loaded, so it also shows on an empty selection.
     Pages put everything inside ``with ws.main:`` and call ``summary_bars(ws)`` last,
     so the dataset info sits at the bottom and plots/tabs stay at the top.
     """
@@ -241,12 +244,16 @@ def workspace(page: str, *, min_series: int = 1) -> Workspace:
     with left:
         selection = dataset_picker(page)
     with main:
+        page_header(title, question, icon)
         if not selection.sources:
             st.info("Select at least one dataset in the panel on the left.", icon=":material/touch_app:")
             st.stop()
         sources = {k: load(k) for k in selection.ordered_sources}
         specs = selection.series()
-        ws = Workspace(selection, sources, specs, series_styles(specs, is_dark()), assemble(sources, specs), main)
+        directory = data_dir()
+        key = (str(directory), *(s.id for s in specs),
+               *(_file_stamp(directory / src.source.filename) for src in sources.values()))
+        ws = Workspace(selection, sources, specs, series_styles(specs, is_dark()), assemble(sources, specs), main, key)
         if len(specs) < min_series:
             st.info(f"This lab compares groups: select datasets/groups that give at least {min_series} groups "
                     f"(currently {len(specs)}).", icon=":material/touch_app:")
@@ -256,13 +263,13 @@ def workspace(page: str, *, min_series: int = 1) -> Workspace:
 
 
 # ------------------------------------------------------------------ components
-def page_header(title: str, question: str) -> None:
-    st.title(title)
-    st.markdown(f"*{question}*")
+def page_header(title: str, question: str, icon: str | None = None) -> None:
+    st.title(title, icon=icon, anchor=False)
+    st.caption(question)
 
 
-def show_plot(fig: go.Figure, key: str) -> None:
-    st.plotly_chart(fig, key=key, config=PLOTLY_CONFIG, width="stretch")
+def show_plot(fig: go.Figure, key: str, alt: str) -> None:
+    st.plotly_chart(fig, key=key, config=PLOTLY_CONFIG, width="stretch", alt=alt)
 
 
 def concept_section(concept: str, assumptions: str, interpretation: str, expanded: bool = False) -> None:
@@ -274,7 +281,9 @@ def concept_section(concept: str, assumptions: str, interpretation: str, expande
 
 
 def csv_download(df: pd.DataFrame, label: str, file_name: str, key: str) -> None:
-    st.download_button(label, df.to_csv(index=False).encode("utf-8"), file_name=file_name, mime="text/csv",
+    # Passing a callable means the CSV is built only when the button is clicked.
+    to_csv: Callable[[], bytes] = lambda: df.to_csv(index=False).encode("utf-8")
+    st.download_button(label, to_csv, file_name=file_name, mime="text/csv",
                        key=key, icon=":material/download:", on_click="ignore")
 
 

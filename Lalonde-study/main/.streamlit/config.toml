@@ -1,5 +1,26 @@
+# Both [theme.light] and [theme.dark] are defined so the light/dark toggle stays available
+# (a [theme]-only config would lock the app to one appearance).
 [theme]
+baseRadius = "0.5rem"
+paddingTop = "1rem"
+headingFontSizes = ["2rem", "1.5rem", "1.2rem", "1.05rem", "1rem", "0.9rem"]
+metricValueFontSize = "1.6rem"
+
+[theme.light]
 primaryColor = "#2a78d6"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f4f6f9"
+textColor = "#1a1c1f"
+borderColor = "#d9dee5"
+chartCategoricalColors = ["#2a78d6", "#eb6834", "#1baf7a", "#eda100", "#e87ba4", "#008300"]
+
+[theme.dark]
+primaryColor = "#3987e5"
+backgroundColor = "#0e1117"
+secondaryBackgroundColor = "#1a1f29"
+textColor = "#f0efec"
+borderColor = "#343b48"
+chartCategoricalColors = ["#3987e5", "#d95926", "#199e70", "#c98500", "#d55181", "#0ca30c"]
 
 [client]
 toolbarMode = "minimal"

@@ -59,6 +59,6 @@ def estimate_figure(results: Mapping[str, DiffInMeansResult], pal: Palette) -> g
     base_layout(fig, pal, height=150 + 60 * len(results))
     fig.update_layout(showlegend=False, margin=dict(l=8, r=8, t=36, b=8))
     fig.update_xaxes(range=[-span, span], tickformat="$,.0f", showgrid=True, gridcolor=pal.grid,
-                     title_text=f"Treated − control difference in mean {first.outcome} (USD), {level} CI")
+                     title_text=f"Treated − control difference<br>in mean {first.outcome} (USD), {level} CI")
     fig.update_yaxes(showgrid=False)
     return fig

@@ -58,7 +58,7 @@ def love_plot(
     base_layout(fig, pal, height=max(280, 46 * len(variables) + 110))
     fig.update_layout(showlegend=n > 1)
     fig.update_xaxes(
-        title_text=("|SMD|" if absolute else f"SMD  (← comparison higher · {reference_label} higher →)"),
+        title_text=("|SMD|" if absolute else f"SMD<br>(← comparison higher · {reference_label} higher →)"),
         range=[0 if absolute else -xmax, xmax], showgrid=True, gridcolor=pal.grid,
     )
     fig.update_yaxes(tickvals=list(range(len(y_labels))), ticktext=y_labels, showgrid=False,

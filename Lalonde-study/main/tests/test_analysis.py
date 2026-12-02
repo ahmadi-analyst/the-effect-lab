@@ -135,3 +135,16 @@ def test_balance_reference_cannot_be_comparison():
     df = pd.DataFrame({"series": ["a", "b"], "x": [1.0, 2.0]})
     with pytest.raises(ValueError):
         balance_table(df, ["x"], [], reference="a", comparisons={"a": "A"})
+
+
+def test_ecdf_thinning_is_lossless():
+    from causal_lab.analysis.descriptives import ecdf
+    from causal_lab.visualization.distributions import ecdf_figure
+    from causal_lab.visualization.theme import LIGHT, SeriesStyle
+
+    x = pd.Series([0.0] * 50 + [1, 2, 2, 2, 3])
+    fig = ecdf_figure(pd.DataFrame({"series": "a", "v": x}), "v", [SeriesStyle("a", "A", "#000")], LIGHT, axis_title="v")
+    full, t = ecdf(x), fig.data[0]
+    assert len(t.x) == 6  # first and last point of each run of ties: 2 + 1 + 2 + 1
+    for value in x.unique():
+        assert np.isclose(np.array(t.y)[np.array(t.x) == value].max(), full.loc[full["x"] == value, "F"].max())

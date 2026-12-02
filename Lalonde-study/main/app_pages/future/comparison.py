@@ -2,7 +2,7 @@ from causal_lab.ui.components import render_placeholder
 
 render_placeholder(
     7,
-    "Compare & Report",
+    "Compare & report",
     "How do saved estimates compare, for compatible estimands and samples?",
     [
         "Save and reload experiment configurations with full metadata.",

@@ -12,17 +12,17 @@ init_state()
 
 pages = {
     "Phase 1 · Explore": [
-        st.Page("app_pages/data_explorer.py", title="Data Explorer", icon=":material/table_chart:", default=True),
-        st.Page("app_pages/balance.py", title="Group Comparison & Balance", icon=":material/balance:"),
-        st.Page("app_pages/experimental_benchmark.py", title="Experimental Benchmark", icon=":material/science:"),
+        st.Page("app_pages/data_explorer.py", title="Data explorer", icon=":material/table_chart:", default=True),
+        st.Page("app_pages/balance.py", title="Group comparison & balance", icon=":material/balance:"),
+        st.Page("app_pages/experimental_benchmark.py", title="Experimental benchmark", icon=":material/science:"),
     ],
     "Coming later": [
-        st.Page("app_pages/future/observational.py", title="Observational Comparison", icon=":material/travel_explore:"),
-        st.Page("app_pages/future/regression.py", title="Regression Lab", icon=":material/show_chart:"),
-        st.Page("app_pages/future/matching.py", title="Matching Lab", icon=":material/join_inner:"),
-        st.Page("app_pages/future/weighting.py", title="Weighting Lab", icon=":material/scale:"),
-        st.Page("app_pages/future/advanced.py", title="Advanced Methods", icon=":material/psychology:"),
-        st.Page("app_pages/future/comparison.py", title="Compare & Report", icon=":material/compare_arrows:"),
+        st.Page("app_pages/future/observational.py", title="Observational comparison", icon=":material/travel_explore:"),
+        st.Page("app_pages/future/regression.py", title="Regression lab", icon=":material/show_chart:"),
+        st.Page("app_pages/future/matching.py", title="Matching lab", icon=":material/join_inner:"),
+        st.Page("app_pages/future/weighting.py", title="Weighting lab", icon=":material/scale:"),
+        st.Page("app_pages/future/advanced.py", title="Advanced methods", icon=":material/psychology:"),
+        st.Page("app_pages/future/comparison.py", title="Compare & report", icon=":material/compare_arrows:"),
     ],
 }
 

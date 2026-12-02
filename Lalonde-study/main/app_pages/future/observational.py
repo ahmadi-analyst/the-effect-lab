@@ -2,7 +2,7 @@ from causal_lab.ui.components import render_placeholder
 
 render_placeholder(
     2,
-    "Observational Comparison",
+    "Observational comparison",
     "What happens when NSW treated participants are compared with CPS/PSID survey controls instead of randomized controls?",
     [
         "Selection: how CPS/PSID comparison groups differ from NSW participants.",

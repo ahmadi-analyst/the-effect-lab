@@ -2,7 +2,7 @@ from causal_lab.ui.components import render_placeholder
 
 render_placeholder(
     6,
-    "Advanced Methods",
+    "Advanced methods",
     "Doubly robust estimation, sensitivity analysis, and prediction vs causal inference.",
     [
         "Doubly robust (AIPW) estimators.",

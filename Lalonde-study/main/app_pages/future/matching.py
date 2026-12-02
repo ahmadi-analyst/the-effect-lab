@@ -2,7 +2,7 @@ from causal_lab.ui.components import render_placeholder
 
 render_placeholder(
     4,
-    "Matching Lab",
+    "Matching lab",
     "Can matching on observed covariates recover the experimental estimate?",
     [
         "Nearest-neighbor and propensity-score matching with calipers and replacement options.",

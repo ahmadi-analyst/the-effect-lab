@@ -124,6 +124,8 @@ def ecdf_figure(
     fig = go.Figure()
     for s in series:
         e = desc.ecdf(pd.Series(raw[s.id]))
+        # Tied values form one vertical step: only its first and last points are needed to draw it.
+        e = e[~e["x"].duplicated(keep="first") | ~e["x"].duplicated(keep="last")]
         fig.add_trace(go.Scatter(
             x=_transform(e["x"].to_numpy(), scale), y=e["F"], name=s.label, mode="lines",
             line=dict(color=s.color, width=2, shape="hv", dash=s.dash), customdata=e["x"],

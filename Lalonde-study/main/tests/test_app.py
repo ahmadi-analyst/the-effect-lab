@@ -140,6 +140,8 @@ def test_explorer_every_variable_plot_and_summary(data_dir, sources):
         for p in ["Histogram", "Density", "ECDF", "Box", "Violin"]:
             next(b for b in at.get("button_group") if b.key == "exp_plot").set_value(p).run()
             assert not at.exception, (v, p, at.exception)
+    at.session_state["exp_tabs"] = "Summary table"
+    at.run()
     next(b for b in at.get("button_group") if b.key == "sum_view").set_value("Full statistics").run()
     assert not at.exception
 
@@ -151,3 +153,44 @@ def test_balance_reference_switch(data_dir):
     for i in range(len(labels)):
         at.selectbox(key="bal_ref").select_index(i).run()
         assert not at.exception, (labels[i], at.exception)
+
+
+TABS = {"Distributions": "exp_var", "Summary table": "sum_view", "Data & download": "dl_table", "Checks & dictionary": None}
+
+
+@pytest.mark.parametrize("tab", TABS)
+def test_only_the_open_explorer_tab_is_computed(data_dir, tab):
+    at = AppTest.from_file(APP, default_timeout=90)
+    at.session_state["ws_sources"] = ["nsw", "cps"]
+    at.session_state["exp_tabs"] = tab
+    at.run()
+    assert not at.exception
+    keys = {w.key for kind in ("selectbox", "button_group", "download_button") for w in at.get(kind)}
+    assert {k for k in TABS.values() if k in keys} == {k for t, k in TABS.items() if t == tab and k}
+
+
+def test_controls_survive_page_switch(data_dir):
+    at = _run(EXPLORER, ["nsw", "cps"])
+    at.selectbox(key="exp_var").set_value("re75").run()
+    at.switch_page(BALANCE).run()
+    at.switch_page(EXPLORER).run()
+    assert at.selectbox(key="exp_var").value == "re75"
+
+
+def test_persisted_choice_no_longer_available_falls_back(data_dir):
+    at = _run(EXPLORER, ["nsw_dw"], {"nsw": "Treated"})
+    at.selectbox(key="exp_var").set_value("re74").run()
+    at.checkbox(key="explorer_ds_nsw").check().run()
+    at.checkbox(key="explorer_ds_nsw_dw").uncheck().run()   # NSW alone has no re74
+    assert not at.exception and at.selectbox(key="exp_var").value != "re74"
+
+
+def test_persisted_reference_falls_back_when_group_removed(data_dir):
+    at = _run(BALANCE, ["nsw", "psid"])
+    at.selectbox(key="bal_ref").set_value("psid:0").run()
+    at.checkbox(key="balance_ds_psid").uncheck().run()
+    assert not at.exception and at.selectbox(key="bal_ref").value in ("nsw:1", "nsw:0")
+
+
+def test_empty_selection_still_shows_title(data_dir):
+    assert "Data explorer" in _run(EXPLORER, []).title[0].value

@@ -25,15 +25,17 @@ with left, st.container(border=True, height="stretch"):
                "experimental benchmark. They are compared with it in the Observational lab.")
 
 with main:
-    ui.page_header("Experimental Benchmark",
-                   "What does the randomized NSW experiment say about the program's effect on 1978 earnings?")
+    ui.page_header("Experimental benchmark",
+                   "What does the randomized NSW experiment say about the program's effect on 1978 earnings?",
+                   ":material/science:")
     pal = ui.pal()
-    c1, c2, c3 = st.columns([2, 2, 2], vertical_alignment="bottom")
-    level = c1.segmented_control("Confidence level", [0.90, 0.95, 0.99], default=0.95, format_func=lambda x: f"{x:.0%}",
-                                 key="bench_level", required=True)
-    method_label = c2.segmented_control("Standard error", ["Welch", "Pooled"], default="Welch", key="bench_method",
-                                        required=True, help="Welch allows unequal group variances (default).")
-    show_test = c3.toggle("Show t-test", value=True, key="bench_test")
+    controls = st.container(horizontal=True, vertical_alignment="bottom", gap="medium")
+    level = controls.segmented_control("Confidence level", [0.90, 0.95, 0.99], default=0.95, format_func=lambda x: f"{x:.0%}",
+                                 key="bench_level", required=True, persist_state="session")
+    method_label = controls.segmented_control("Standard error", ["Welch", "Pooled"], default="Welch", key="bench_method",
+                                        required=True, persist_state="session",
+                                        help="Welch allows unequal group variances (default).")
+    show_test = controls.toggle("Show t-test", value=True, key="bench_test", persist_state="session")
 
     if not samples:
         st.info("Select at least one experimental sample in the panel on the left.", icon=":material/touch_app:")
@@ -58,17 +60,19 @@ with main:
 
     for name, res in results.items():
         st.markdown(f"**{name}** · mean {OUTCOME} (1978 earnings)")
-        m = st.columns([1, 1, 1, 1.8])
-        m[0].metric("Treated", f"${res.treated.mean:,.0f}", border=True)
-        m[1].metric("Control", f"${res.control.mean:,.0f}", border=True)
-        m[2].metric("Difference", usd(res.estimate), border=True, help=LABEL)
-        m[3].metric(f"{pct} CI ({method_label})", f"{usd(res.ci_low)} to {usd(res.ci_high)}", border=True)
+        m = st.grid(5, min_column_width=125, gap="small")
+        m.metric("Treated", f"${res.treated.mean:,.0f}", border=True)
+        m.metric("Control", f"${res.control.mean:,.0f}", border=True)
+        m.metric("Difference", usd(res.estimate), border=True, help=LABEL)
+        m.cell(column_span=2).metric(f"{pct} CI ({method_label})", f"{usd(res.ci_low)} to {usd(res.ci_high)}", border=True)
 
-    plot_l, plot_r = st.columns([2, 3], gap="large")
-    with plot_l:
-        ui.show_plot(group_means_figure(results, pal), key="bench_means")
-    with plot_r:
-        ui.show_plot(estimate_figure(results, pal), key="bench_est")
+    panels = st.grid(2, min_column_width=320, gap="medium")  # stacks when the panel is narrow
+    with panels.cell():
+        ui.show_plot(group_means_figure(results, pal), key="bench_means",
+                     alt="Mean 1978 earnings of treated and control groups by sample")
+    with panels.cell():
+        ui.show_plot(estimate_figure(results, pal), key="bench_est",
+                     alt="Difference in mean earnings with confidence interval by sample")
         table = pd.DataFrame({
             name: {"N treated": r.treated.n, "N control": r.control.n, "Mean treated": r.treated.mean,
                    "Mean control": r.control.mean, "Difference": r.estimate, "SE": r.se, "df": r.df,
@@ -76,7 +80,8 @@ with main:
                    **({"t": r.t_stat, "p (two-sided)": r.p_value} if show_test else {})}
             for name, r in results.items()
         })
-        st.dataframe(table, column_config={c: st.column_config.NumberColumn(format="%.4g") for c in table.columns})
+        st.dataframe(table, column_config={c: st.column_config.NumberColumn(format="%.4g") for c in table.columns},
+                     alt="Experimental estimates by sample")
         record = [{"sample": name, "design": "experimental", "estimand_label": LABEL,
                    "population": f"{name} experimental sample", **r.as_dict()} for name, r in results.items()]
         st.download_button("Download results (JSON)", json.dumps(record, indent=2, default=float),
@@ -84,9 +89,8 @@ with main:
                            on_click="ignore", key="dl_bench")
 
     if len(results) == 2:
-        st.info("NSW and D&W are *different* experimental samples (D&W is a subset with 1974 earnings available), "
-                "so their estimates differ. Each is valid for its own sample. They are shown together, never pooled.",
-                icon=":material/info:")
+        st.caption(":material/info: NSW and D&W are *different* experimental samples (D&W is a subset with 1974 earnings available), "
+                "so their estimates differ. Each is valid for its own sample. They are shown together, never pooled.")
 
     ui.concept_section(
         r"""
@@ -116,7 +120,7 @@ with main:
     )
 
     # Sample info at the bottom of the panel.
-    st.markdown("**Selected samples**")
+    st.subheader("Selected samples", anchor=False)
     for name, res in results.items():
         src = next(s for s in SOURCES.values() if s.short == name)
         with st.container(border=True, gap="small"):
