@@ -32,6 +32,7 @@ from causal_lab.data import (
     make_selection,
 )
 from causal_lab.data.schema import VARIABLES
+from causal_lab.visualization.distributions import Scale, density_figure
 from causal_lab.visualization.theme import PLOTLY_CONFIG, Palette, SeriesStyle, palette, series_styles
 
 WS_SOURCES = "ws_sources"
@@ -53,6 +54,12 @@ def data_dir() -> Path:
 
 def _file_stamp(path: Path) -> int | None:
     return path.stat().st_mtime_ns if path.exists() else None
+
+
+def data_stamps(source_keys) -> tuple:
+    """Data directory plus each file's modification time: part of cache keys so replaced files are reloaded."""
+    directory = data_dir()
+    return (str(directory), *(_file_stamp(directory / SOURCES[k].filename) for k in source_keys))
 
 
 @st.cache_data(show_spinner="Loading data…", max_entries=16)
@@ -268,6 +275,13 @@ def page_header(title: str, question: str, icon: str | None = None) -> None:
     st.caption(question)
 
 
+@st.cache_data(show_spinner=False, max_entries=64)
+def cached_density(_df: pd.DataFrame, cache_key: tuple, variable: str, shown: list[SeriesStyle], pal: Palette,
+                   axis_title: str, scale: Scale) -> tuple[go.Figure, list[str]]:
+    """KDE figure cached by ``cache_key`` (data identity); ``_df`` itself is not hashed."""
+    return density_figure(_df, variable, shown, pal, axis_title=axis_title, scale=scale)
+
+
 def show_plot(fig: go.Figure, key: str, alt: str) -> None:
     st.plotly_chart(fig, key=key, config=PLOTLY_CONFIG, width="stretch", alt=alt)
 
@@ -278,6 +292,20 @@ def concept_section(concept: str, assumptions: str, interpretation: str, expande
         a.markdown(concept)
         b.markdown(assumptions)
         c.markdown(interpretation)
+
+
+def method_explainer(question: str, training: str, result: str, math: Callable[[], None]) -> None:
+    """"Understanding this method" panel: three plain-language answers, formulas in a collapsible section."""
+    with st.container(border=True, gap="small"):
+        st.markdown(":material/school: **Understanding this method**")
+        cols = st.columns(3, gap="medium")
+        for col, (title, icon, text) in zip(cols, (("Main question", ":material/help:", question),
+                                                   ("Training data", ":material/dataset:", training),
+                                                   ("Main result", ":material/target:", result))):
+            col.markdown(f"{icon} **{title}**")
+            col.markdown(text)
+        with st.expander("Mathematical explanation", icon=":material/functions:"):
+            math()
 
 
 def csv_download(df: pd.DataFrame, label: str, file_name: str, key: str) -> None:

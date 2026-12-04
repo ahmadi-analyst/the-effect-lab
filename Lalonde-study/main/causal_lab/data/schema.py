@@ -41,16 +41,16 @@ VARIABLES: dict[str, Variable] = {
             "re74",
             "Earnings 1974",
             "continuous",
-            "Real annual earnings in 1974 (pre-treatment). Absent from the original NSW file; "
+            "Real annual earnings in 1974 (pre-treatment), in 1982 US dollars. Absent from the original NSW file; "
             "for the D&W subsample it is constructed from pre-randomization earnings history.",
             "USD",
         ),
-        Variable("re75", "Earnings 1975", "continuous", "Real annual earnings in 1975 (pre-treatment).", "USD"),
+        Variable("re75", "Earnings 1975", "continuous", "Real annual earnings in 1975 (pre-treatment), in 1982 US dollars.", "USD"),
         Variable(
             "re78",
             "Earnings 1978 (outcome)",
             "outcome",
-            "Real annual earnings in 1978, measured after the program. This is the outcome, "
+            "Real annual earnings in 1978 (1982 US dollars), measured after the program. This is the outcome, "
             "not a baseline covariate.",
             "USD",
         ),

@@ -26,7 +26,10 @@ Build one extensible, local Python application for visually exploring LaLonde (1
 ## Planned phases
 1. **Data explorer and experimental benchmark:** all available dataset choices, descriptive distributions, group balance, and randomized NSW treatment-control difference with uncertainty.
 2. **Observational comparison:** compare NSW treated participants with CPS/PSID controls; visualize selection, overlap, and naive differences relative to the matching experimental benchmark.
-3. **Regression lab:** vary covariate adjustments and specifications; examine treatment coefficients and model dependence.
+3. **Regression lab** (implemented; see `03_phase_3_regression_design.md`): two regression approaches for NSW treated vs one CPS/PSID control group, each compared with the selected NSW sample's experimental benchmark.
+   - **A. Pooled OLS** (LaLonde-style regression adjustment): one model on treated + observational controls; treatment coefficient with HC3 SEs, optional squared terms and treatment interactions (with an average effect standardized over the treated).
+   - **B. Regression-based ATT** (educational extension): outcome model fitted on the observational controls only, used to predict the treated's untreated earnings; ATT with a bootstrap CI.
+   - Covariate/specification choices, coefficient tables, residual and overlap/extrapolation diagnostics; no model saving, coefficient plots or specification curves yet.
 4. **Matching lab:** nearest-neighbor and propensity-score matching; inspect matches, common support, balance, and ATT estimates.
 5. **Weighting lab:** propensity-score estimation, IPW for explicitly chosen estimands, weight diagnostics and balance.
 6. **Advanced methods:** doubly robust estimation, sensitivity/specification analysis, LASSO and prediction-versus-causal-inference experiments.

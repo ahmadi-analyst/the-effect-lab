@@ -17,11 +17,6 @@ available = {v: series_availability(df, ws.specs, v) for v in ALL_ANALYSIS_VARIA
 
 
 # Cached results are keyed by ``cache_key`` (series + file stamps); ``_df`` itself is not hashed.
-@st.cache_data(show_spinner=False, max_entries=64)
-def density(_df, cache_key, variable, shown, pal, axis_title, scale):
-    return viz.density_figure(_df, variable, shown, pal, axis_title=axis_title, scale=scale)
-
-
 @st.cache_data(show_spinner=False, max_entries=32)
 def summary_table(_df, cache_key, labels, available):
     rows = []
@@ -82,7 +77,7 @@ def distributions() -> None:
                 fig = viz.histogram_figure(df, variable, shown, pal, axis_title=axis_title, bins=bins,
                                            layout=layout, norm=norm, scale=scale, value_format=fmt)
             elif plot_type == "Density":
-                fig, skipped = density(df, ws.cache_key, variable, shown, pal, axis_title, scale)
+                fig, skipped = ui.cached_density(df, ws.cache_key, variable, shown, pal, axis_title, scale)
                 if skipped:
                     st.warning(f"Density not estimable (fewer than 2 distinct values) for: {', '.join(skipped)}.")
                 if meta.is_earnings:

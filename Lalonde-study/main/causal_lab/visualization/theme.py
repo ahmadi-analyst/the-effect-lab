@@ -24,6 +24,7 @@ class Palette:
     reference: str
     band: str
     surface: str
+    adjusted: str  # third categorical slot: regression-adjusted / model-based estimates
 
     def group(self, treat: int) -> str:
         return self.treated if treat == 1 else self.control
@@ -31,11 +32,11 @@ class Palette:
 
 LIGHT = Palette(
     treated="#2a78d6", control="#eb6834", single="#2a78d6", text="#0b0b0b", muted="#52514e",
-    grid="rgba(11,11,11,0.08)", reference="#8a8984", band="rgba(138,137,132,0.12)", surface="#ffffff",
+    grid="rgba(11,11,11,0.08)", reference="#8a8984", band="rgba(138,137,132,0.12)", surface="#ffffff", adjusted="#1baf7a",
 )
 DARK = Palette(
     treated="#3987e5", control="#d95926", single="#3987e5", text="#f0efec", muted="#c3c2b7",
-    grid="rgba(240,239,236,0.10)", reference="#8a8984", band="rgba(195,194,183,0.12)", surface="#0e1117",
+    grid="rgba(240,239,236,0.10)", reference="#8a8984", band="rgba(195,194,183,0.12)", surface="#0e1117", adjusted="#199e70",
 )
 
 

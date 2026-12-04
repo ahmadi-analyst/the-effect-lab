@@ -9,7 +9,7 @@ from causal_lab.data import SOURCES
 
 APP = str(Path(__file__).resolve().parent.parent / "app.py")
 EXPLORER, BALANCE, BENCH = "app_pages/data_explorer.py", "app_pages/balance.py", "app_pages/experimental_benchmark.py"
-FUTURE = ["observational", "regression", "matching", "weighting", "advanced", "comparison"]
+FUTURE = ["matching", "weighting", "advanced", "comparison"]
 
 # Representative selections: single files, experimental + observational, max of three.
 # Over-limit stored selections (e.g. NSW Both + two more) are narrowed by the picker, so they must render too.

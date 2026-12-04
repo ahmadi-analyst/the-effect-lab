@@ -50,3 +50,52 @@ class Selection:
 def make_selection(sources: Iterable[str], groups: Mapping[str, Iterable[int]] | None = None) -> Selection:
     groups = groups or {}
     return Selection(tuple(sources), {k: tuple(v) for k, v in groups.items()})
+
+
+@dataclass(frozen=True)
+class ObservationalDesign:
+    """Phase 2 design: one experimental sample's treated group, compared with its own randomized control
+    (the benchmark) and, separately, with each chosen observational control file.
+
+    Unlike ``Selection`` there is no ``MAX_GROUPS`` cap: estimates are tabulated, not overlaid. Each
+    observational file stays its own comparison group; files are never pooled with each other or with the
+    randomized control.
+    """
+
+    experimental: str
+    observational: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        if self.experimental not in SOURCES or not SOURCES[self.experimental].is_experimental:
+            raise SelectionError(f"{self.experimental!r} is not an experimental sample "
+                                 f"(choose one of: {', '.join(k for k, s in SOURCES.items() if s.is_experimental)}).")
+        bad = [k for k in self.observational if k not in SOURCES or SOURCES[k].is_experimental]
+        if bad:
+            raise SelectionError(f"Not an observational comparison file: {', '.join(map(repr, bad))}.")
+        if len(set(self.observational)) != len(self.observational):
+            raise SelectionError("An observational comparison group was selected twice.")
+
+    @property
+    def treated(self) -> SeriesSpec:
+        return SeriesSpec(self.experimental, 1)
+
+    @property
+    def benchmark_control(self) -> SeriesSpec:
+        return SeriesSpec(self.experimental, 0)
+
+    @property
+    def comparisons(self) -> list[SeriesSpec]:
+        """Observational control groups in registry order (click order does not matter)."""
+        chosen = set(self.observational)
+        return [SeriesSpec(k, 0) for k in SOURCES if k in chosen]
+
+    @property
+    def sources(self) -> tuple[str, ...]:
+        return (self.experimental, *(s.source for s in self.comparisons))
+
+    def series(self) -> list[SeriesSpec]:
+        return [self.treated, self.benchmark_control, *self.comparisons]
+
+
+def make_observational_design(experimental: str, observational: Iterable[str] = ()) -> ObservationalDesign:
+    return ObservationalDesign(experimental, tuple(observational))

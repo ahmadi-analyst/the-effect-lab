@@ -16,9 +16,13 @@ pages = {
         st.Page("app_pages/balance.py", title="Group comparison & balance", icon=":material/balance:"),
         st.Page("app_pages/experimental_benchmark.py", title="Experimental benchmark", icon=":material/science:"),
     ],
+    "Phase 2 · Observational": [
+        st.Page("app_pages/observational.py", title="Observational comparison", icon=":material/travel_explore:"),
+    ],
+    "Phase 3 · Regression": [
+        st.Page("app_pages/regression.py", title="Regression lab", icon=":material/show_chart:"),
+    ],
     "Coming later": [
-        st.Page("app_pages/future/observational.py", title="Observational comparison", icon=":material/travel_explore:"),
-        st.Page("app_pages/future/regression.py", title="Regression lab", icon=":material/show_chart:"),
         st.Page("app_pages/future/matching.py", title="Matching lab", icon=":material/join_inner:"),
         st.Page("app_pages/future/weighting.py", title="Weighting lab", icon=":material/scale:"),
         st.Page("app_pages/future/advanced.py", title="Advanced methods", icon=":material/psychology:"),

@@ -18,12 +18,16 @@ click==8.5.1
     # via
     #   streamlit
     #   uvicorn
+formulaic==1.2.2
+    # via statsmodels
 h11==0.16.0
     # via uvicorn
 idna==3.20
     # via
     #   anyio
     #   requests
+interface-meta==2.0.1
+    # via formulaic
 itsdangerous==2.2.0
     # via streamlit
 jinja2==3.1.6
@@ -39,30 +43,43 @@ markupsafe==3.0.4
 narwhals==2.29.0
     # via
     #   altair
+    #   formulaic
     #   plotly
 numpy==2.4.6 ; python_full_version < '3.12'
     # via
     #   causal-inference-lab
+    #   formulaic
     #   pandas
+    #   patsy
     #   pydeck
     #   scipy
+    #   statsmodels
     #   streamlit
 numpy==2.5.5 ; python_full_version >= '3.12'
     # via
     #   causal-inference-lab
+    #   formulaic
     #   pandas
+    #   patsy
     #   pydeck
     #   scipy
+    #   statsmodels
     #   streamlit
 packaging==26.3
     # via
     #   altair
+    #   patsy
     #   plotly
+    #   statsmodels
     #   streamlit
 pandas==3.1.1
     # via
     #   causal-inference-lab
+    #   formulaic
+    #   statsmodels
     #   streamlit
+patsy==1.0.3
+    # via statsmodels
 pillow==13.0.0
     # via streamlit
 plotly==7.1.0
@@ -88,17 +105,26 @@ rpds-py==2026.9.1
     #   jsonschema
     #   referencing
 scipy==1.17.1 ; python_full_version < '3.12'
-    # via causal-inference-lab
+    # via
+    #   causal-inference-lab
+    #   formulaic
+    #   statsmodels
 scipy==1.18.1 ; python_full_version >= '3.12'
-    # via causal-inference-lab
+    # via
+    #   causal-inference-lab
+    #   formulaic
+    #   statsmodels
 starlette==1.10.0
     # via streamlit
+statsmodels==0.15.0
+    # via causal-inference-lab
 streamlit==1.67.0
     # via causal-inference-lab
 typing-extensions==4.16.0
     # via
     #   altair
     #   anyio
+    #   formulaic
     #   referencing
     #   starlette
     #   streamlit
@@ -114,3 +140,5 @@ watchdog==7.1.1 ; sys_platform != 'darwin'
     # via streamlit
 websockets==17.4
     # via streamlit
+wrapt==2.5.2
+    # via formulaic

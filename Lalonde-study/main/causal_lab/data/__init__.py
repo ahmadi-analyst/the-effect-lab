@@ -21,11 +21,17 @@ from causal_lab.data.registry import (
     SourceFile,
     get_source,
 )
-from causal_lab.data.selection import Selection, SelectionError, make_selection
+from causal_lab.data.selection import (
+    ObservationalDesign,
+    Selection,
+    SelectionError,
+    make_observational_design,
+    make_selection,
+)
 
 __all__ = [
-    "DataLoadError", "Design", "EXPERIMENTAL_SOURCES", "MAX_GROUPS", "OBSERVATIONAL_SOURCES", "Role",
-    "SERIES_COL", "SOURCES", "Selection", "SelectionError", "SeriesSpec", "SourceData", "SourceFile",
-    "assemble", "availability", "get_source", "load_source", "make_selection", "read_source",
-    "series_availability",
+    "DataLoadError", "Design", "EXPERIMENTAL_SOURCES", "MAX_GROUPS", "OBSERVATIONAL_SOURCES", "ObservationalDesign",
+    "Role", "SERIES_COL", "SOURCES", "Selection", "SelectionError", "SeriesSpec", "SourceData", "SourceFile",
+    "assemble", "availability", "get_source", "load_source", "make_observational_design", "make_selection",
+    "read_source", "series_availability",
 ]
